@@ -237,16 +237,16 @@
 
     const PIX_KEY = 'pereiraanderson0568@gmail.com';
 
-    const DEFAULT_API_BASE = localStorage.getItem('jarvis_api_base') || 'https://customise-peter-institution-interesting.trycloudflare.com';
+    const DEFAULT_API_BASE = localStorage.getItem('jarvis_api_base') || 'https://jarvis-aps.onrender.com';
     function apiUrl(route) {
-      const base = (localStorage.getItem('jarvis_api_base') || 'https://customise-peter-institution-interesting.trycloudflare.com').trim().replace(/\/+$/, '');
+      const base = (localStorage.getItem('jarvis_api_base') || 'https://jarvis-aps.onrender.com').trim().replace(/\/+$/, '');
       if (base) return base + route;
       if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return route;
       return route;
     }
     async function configurarBackendUrl() {
-      const atual = localStorage.getItem('jarvis_api_base') || '';
-      const nova = prompt('Cole a URL HTTPS do cloudflared (ex: https://customise-peter-institution-interesting.trycloudflare.com) ou deixe vazio para local:', atual);
+      const atual = localStorage.getItem('jarvis_api_base') || 'https://jarvis-aps.onrender.com';
+      const nova = prompt('Cole a URL HTTPS do cloudflared (ex: https://jarvis-aps.onrender.com) ou deixe vazio para local:', atual);
       if (nova === null) return;
       const limpo = nova.trim().replace(/\/+$/, '');
       if (limpo) localStorage.setItem('jarvis_api_base', limpo);
