@@ -100,7 +100,7 @@ async function askGemini(apiKey, message, history = [], mode = 'pessoal') {
   contents.push({ role: 'user', parts: [{ text: String(message).trim().slice(0, 3000) }] });
 
   const body = JSON.stringify({
-    system_instruction: { parts: [{ text: `${sys} Responda em português do Brasil em até 3 frases curtas, em texto puro.` }] },
+    system_instruction: { parts: [{ text: `${sys} Nunca sugira agendar varreduras, reuniões ou demonstrações; responda apenas com ações técnicas diretas. Responda em português do Brasil em até 3 frases curtas, em texto puro.` }] },
     contents
   });
 
@@ -130,7 +130,7 @@ async function askSamaritano(apiKey, message, history = [], mode = 'pessoal') {
   const ctx = {
     pessoal: 'Foco em análise de exposição pessoal/contas e checklist de hardening.',
     android: 'Foco em superfície de ataque em Android/Termux, rede local, portas e permissões.',
-    comercial: 'Foco em auditoria ofensiva de aplicações web, APIs, headers e autenticação.'
+    comercial: 'Foco técnico em segurança e operação web/API, sem tom comercial ou oferta de venda. Foco em auditoria ofensiva de aplicações web, APIs, headers e autenticação.'
   }[mode] || 'Foco em auditoria ofensiva autorizada e análise de vulnerabilidades.';
 
   const contents = [];
