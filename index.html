@@ -183,11 +183,12 @@
 
 
 
+
 <style id="jarvis-aps-top-style">
-  .aps-top-bar{max-width:680px;width:100%;margin:10px auto 6px;padding:0 14px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px}
-  .aps-top-badge{align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
-  .aps-top-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
-  .aps-top-actions > button,.aps-top-actions > a{width:100%;min-width:0;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.1;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;margin:0}
+  .aps-top-bar{max-width:680px;width:100%;margin:12px auto 8px;padding:0 14px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+  .aps-top-badge{display:inline-flex !important;align-items:center;justify-content:center;align-self:center !important;margin:0 auto !important;float:none !important;min-height:28px;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+  .aps-top-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;align-items:stretch}
+  .aps-top-actions > button,.aps-top-actions > a{width:100% !important;min-width:0 !important;min-height:36px;display:inline-flex !important;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.1;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;margin:0 !important;float:none !important}
   @media (max-width:400px){
     .aps-top-actions{gap:6px}
     .aps-top-actions > button,.aps-top-actions > a{font-size:11px;padding:6px 4px}
@@ -912,9 +913,10 @@
 
 
 
+
 <script id="jarvis-aps-top-script">
 (function(){
-  function fixTopLayout(){
+  function frameTop(){
     const keys = ["Testar Tudo", "Limpar", "API", "Key"];
     const candidates = Array.from(document.querySelectorAll("button, a")).filter(el => {
       if(el.closest("#aps-quick-bar") || el.closest("#aps-top-bar")) return false;
@@ -962,8 +964,8 @@
     }
   }
 
-  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", fixTopLayout);
-  else fixTopLayout();
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", frameTop);
+  else frameTop();
 })();
 </script>
 
