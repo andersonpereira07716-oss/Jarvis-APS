@@ -1,15 +1,12 @@
 {
   "name": "jarvis-aps",
   "version": "1.0.0",
-  "description": "Servidor Worker Node.js para o JARVIS APS PWA",
   "private": true,
   "main": "worker.js",
   "scripts": {
-    "start": "node worker.js",
-    "dev": "node --watch worker.js"
+    "start": "node worker.js"
   },
   "engines": {
     "node": ">=18"
-  },
-  "license": "ISC"
+  }
 }
