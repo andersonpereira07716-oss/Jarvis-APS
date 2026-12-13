@@ -161,6 +161,17 @@
       gap: 8px;
     }
   </style>
+
+<style id="jarvis-aps-pack-style">
+  .aps-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+  .aps-btn{background:#111827;color:#e5e7eb;border:1px solid #374151;border-radius:10px;padding:7px 11px;font-size:12px;cursor:pointer;transition:.15s}
+  .aps-btn:hover{border-color:#22d3ee;color:#67e8f9}
+  .aps-btn.emerald{border-color:#10b981;color:#6ee7b7}
+  .aps-btn.amber{border-color:#f59e0b;color:#fcd34d}
+  .aps-toast{position:fixed;bottom:16px;right:16px;z-index:9999;background:#0f172a;color:#f8fafc;border:1px solid #22d3ee;padding:10px 14px;border-radius:10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+  .aps-toast.show{opacity:1;transform:translateY(0)}
+</style>
+
 </head>
 <body>
   <div class="container">
@@ -747,5 +758,110 @@
     renderNotes();
     verificarServidor();
   </script>
+
+<script id="jarvis-aps-pack-script">
+(function(){
+  const PIX_KEY = "pereiraanderson0568@gmail.com";
+  const WA_PHONE = "5583998765554";
+  const API_BASE = "https://jarvis-aps.onrender.com";
+
+  function toast(msg){
+    let el = document.getElementById("aps-toast-box");
+    if(!el){
+      el = document.createElement("div");
+      el.id = "aps-toast-box";
+      el.className = "aps-toast";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function getLastReply(){
+    const nodes = document.querySelectorAll("[data-role='assistant'], .assistant, .bot-msg, .msg-bot, .message.assistant, .chat-message.bot");
+    if(nodes.length){
+      const txt = (nodes[nodes.length - 1].innerText || "").trim();
+      if(txt) return txt;
+    }
+    const all = Array.from(document.querySelectorAll("p, div, li")).filter(e => e.children.length === 0 && (e.innerText || "").trim().length > 8);
+    return all.length ? all[all.length - 1].innerText.trim() : "JARVIS APS online — @anderson_ps1";
+  }
+
+  async function copyText(val, label){
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(val);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      toast(label + " copiado!");
+    } catch(_){
+      toast("Não foi possível copiar automaticamente");
+    }
+  }
+
+  function sendQuickPrompt(prompt){
+    const input = document.querySelector("textarea, input[type='text']:not([readonly])");
+    if(input){
+      input.value = prompt;
+      input.dispatchEvent(new Event("input", {bubbles:true}));
+      input.focus();
+      const form = input.closest("form");
+      const sendBtn = form ? form.querySelector("button[type='submit'], button") : Array.from(document.querySelectorAll("button")).find(b => /enviar|send|perguntar|ask/i.test(b.innerText || ""));
+      if(form && typeof form.requestSubmit === "function") form.requestSubmit();
+      else if(sendBtn) sendBtn.click();
+      toast("Comando enviado: " + prompt);
+    } else {
+      copyText(prompt, "Comando");
+    }
+  }
+
+  function mountBar(){
+    if(document.getElementById("aps-quick-bar")) return;
+    const bar = document.createElement("div");
+    bar.id = "aps-quick-bar";
+    bar.className = "aps-toolbar";
+
+    const actions = [
+      {txt: "Status API", cls: "aps-btn", fn: () => fetch(API_BASE + "/api/health").then(r => r.json()).then(d => toast("Render: " + (d.ok ? "ONLINE" : "OFF"))).catch(() => toast("Acordando Render..."))},
+      {txt: "Resumo Rotina", cls: "aps-btn", fn: () => sendQuickPrompt("Resuma em 3 tópicos curtos meu foco de execução de hoje.")},
+      {txt: "Copiar Resposta", cls: "aps-btn", fn: () => copyText(getLastReply(), "Resposta")},
+      {txt: "WhatsApp APS", cls: "aps-btn emerald", fn: () => {
+        const msg = encodeURIComponent("Olá! Atendimento via JARVIS APS (@anderson_ps1): " + getLastReply().slice(0, 240));
+        window.open("https://wa.me/" + WA_PHONE + "?text=" + msg, "_blank", "noopener,noreferrer");
+      }},
+      {txt: "Pix APS", cls: "aps-btn amber", fn: () => copyText(PIX_KEY, "Chave Pix (" + PIX_KEY + ")")}
+    ];
+
+    actions.forEach(a => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = a.cls;
+      btn.textContent = a.txt;
+      btn.addEventListener("click", a.fn);
+      bar.appendChild(btn);
+    });
+
+    const target = document.querySelector("form, main, .chat-container, .container") || document.body;
+    if(target === document.body) document.body.prepend(bar);
+    else target.parentNode ? target.parentNode.insertBefore(bar, target) : target.prepend(bar);
+  }
+
+  function wakeBackend(){
+    fetch(API_BASE + "/api/health", {cache: "no-store"}).catch(() => {});
+  }
+
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { mountBar(); wakeBackend(); });
+  else { mountBar(); wakeBackend(); }
+})();
+</script>
+
 </body>
 </html>
