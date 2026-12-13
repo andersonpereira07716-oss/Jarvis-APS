@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07214a" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>JARVIS APS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #07214a 0%, #020814 75%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 14px 36px;
+      gap: 12px;
+    }
+    .container { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      border: 1px solid #00a8ff;
+      background: rgba(0, 168, 255, 0.12);
+      color: #38bdf8;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .pill-btn {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .pill-btn.gold { border-color: #fbbf24; color: #fde68a; }
+    .header { text-align: center; }
+    .header h1 { font-size: 22px; letter-spacing: 1px; }
+    .header h1 span {
+      display: block;
+      font-size: 36px;
+      color: #fbbf24;
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
+    }
+    .header p { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .mode-btn {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      border-color: #fbbf24;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.14);
+      font-weight: 600;
+    }
+    .orb-wrap {
+      position: relative;
+      width: 142px;
+      height: 142px;
+      margin: 2px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .orb {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #38bdf8 0%, #0284c7 48%, #03152e 82%);
+      box-shadow: 0 0 36px #0284c7, inset 0 0 22px #bae6fd;
+      transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+    .orb-ring {
+      position: absolute;
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      border: 2px dashed rgba(56, 189, 248, 0.55);
+      animation: spin 12s linear infinite;
+    }
+    .listening .orb { transform: scale(1.12); box-shadow: 0 0 55px #38bdf8; }
+    .thinking .orb {
+      background: radial-gradient(circle, #fbbf24 0%, #d97706 48%, #03152e 82%);
+      box-shadow: 0 0 46px #f59e0b;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .status { text-align: center; font-size: 13px; color: #7dd3fc; min-height: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #f8fafc;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .btn:active { transform: scale(0.98); background: rgba(56, 189, 248, 0.2); }
+    .input-row { display: flex; gap: 8px; }
+    input {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #1e3a8a;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    .send-btn {
+      padding: 0 16px;
+      border: none;
+      border-radius: 10px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .panel {
+      background: rgba(2, 6, 23, 0.88);
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; color: #94a3b8; font-size: 11px; gap: 6px; }
+    .mini-btn {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .notes-list { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+    .note-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="badge" id="serverBadge">● Verificando</div>
+      <div style="display:flex;gap:5px;">
+        <button class="pill-btn gold" onclick="rodarAutoteste()">⚡ Testar Tudo</button>
+        <button class="pill-btn" onclick="limparMemoria()">🧹 Limpar</button>
+        <button class="pill-btn" onclick="configurarChave()">🔑 Key</button>
+      </div>
+    </div>
+
+    <div class="header">
+      <h1>SISTEMA INTELIGENTE <span>JARVIS APS</span></h1>
+      <p>APS • Rotina + Comercial + Android Ops + PWA</p>
+    </div>
+
+    <div class="modes">
+      <button class="mode-btn active" data-mode="pessoal" onclick="setMode('pessoal')">👤 Pessoal</button>
+      <button class="mode-btn" data-mode="android" onclick="setMode('android')">📱 Android Ops</button>
+      <button class="mode-btn" data-mode="comercial" onclick="setMode('comercial')">💼 Comercial</button>
+    </div>
+
+    <div>
+      <div class="orb-wrap" id="orbBtn" onclick="ouvirComando()">
+        <div class="orb-ring"></div>
+        <div class="orb"></div>
+      </div>
+      <div class="status" id="statusText">Toque na esfera para falar</div>
+    </div>
+
+    <div class="grid">
+      <button class="btn" onclick="gerarPropostaComercial()">💼 Proposta Zap</button>
+      <button class="btn" onclick="resumirClipboard()">📄 Resumir Clip</button>
+      <button class="btn" onclick="lerBateria()">🔋 Bateria (Web/Termux)</button>
+      <button class="btn" onclick="dispararNotificacao()">🔔 Notificação Android</button>
+      <button class="btn" onclick="alternarLanterna()">🔦 Lanterna ON/OFF</button>
+      <button class="btn" onclick="ouvirComando()">🎙️ Falar Comando</button>
+    </div>
+
+    <div class="input-row">
+      <input id="cmdInput" type="text" placeholder="Ex: Jarvis, que horas são? / Jarvis, bg timer 2 min..." onkeydown="if(event.key==='Enter') enviarTexto()" />
+      <button class="send-btn" onclick="enviarTexto()">OK</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span>RESPOSTA / DIAGNÓSTICO</span>
+        <div style="display:flex;gap:5px;">
+          <button class="mini-btn" onclick="enviarWhatsApp()">📲 Zap</button>
+          <button class="mini-btn" onclick="copiarResposta()">📋 Copiar</button>
+        </div>
+      </div>
+      <div id="logBox">JARVIS APS: Pronto para uso diário, rotina, modo comercial e atalho PWA.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span>LEMBRETES RÁPIDOS (LOCAL)</span>
+        <span id="notesCount">0</span>
+      </div>
+      <div class="notes-list" id="notesList"></div>
+    </div>
+  </div>
+
+  <script>
+    const orbBtn = document.getElementById('orbBtn');
+    const statusText = document.getElementById('statusText');
+    const logBox = document.getElementById('logBox');
+    const serverBadge = document.getElementById('serverBadge');
+    const notesList = document.getElementById('notesList');
+    const notesCount = document.getElementById('notesCount');
+
+    const PIX_KEY = 'pereiraanderson0568@gmail.com';
+    let currentMode = localStorage.getItem('jarvis_mode') || 'pessoal';
+    let history = JSON.parse(localStorage.getItem('jarvis_history') || '[]');
+    let notes = JSON.parse(localStorage.getItem('jarvis_notes') || '[]');
+    let lastReply = '';
+    let torchOn = false;
+    let torchTrack = null;
+    let activeTimers = [];
+    let bgSpeakMode = true;
+
+    function setMode(mode, silent = false) {
+      currentMode = mode;
+      localStorage.setItem('jarvis_mode', mode);
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      if (!silent) falar(`Modo ${mode} ativado.`);
+    }
+
+    function renderNotes() {
+      notesCount.innerText = String(notes.length);
+      if (!notes.length) {
+        notesList.innerHTML = '<div style="color:#64748b;">Sem lembretes. Diga ou digite: "Jarvis, lembrar ...".</div>';
+        return;
+      }
+      notesList.innerHTML = notes.map((n, idx) => `
+        <div class="note-item">
+          <span>${n}</span>
+          <button class="mini-btn" onclick="removeNote(${idx})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addNote(txt, silent = false) {
+      const limpo = (txt || '').trim();
+      if (!limpo) return;
+      notes.unshift(limpo);
+      notes = notes.slice(0, 10);
+      localStorage.setItem('jarvis_notes', JSON.stringify(notes));
+      renderNotes();
+      if (!silent) falar(`Lembrete salvo: ${limpo}`);
+    }
+
+    function removeNote(idx) {
+      notes.splice(idx, 1);
+      localStorage.setItem('jarvis_notes', JSON.stringify(notes));
+      renderNotes();
+    }
+
+    function limparMemoria() {
+      history = [];
+      localStorage.removeItem('jarvis_history');
+      falar('Histórico da conversa limpo.');
+    }
+
+    function copiarResposta() {
+      if (!lastReply) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastReply).then(() => {
+          statusText.innerText = 'Resposta copiada!';
+        }).catch(() => {
+          statusText.innerText = 'Copie manualmente no painel abaixo.';
+        });
+      } else {
+        statusText.innerText = 'Copie manualmente no painel abaixo.';
+      }
+    }
+
+    function enviarWhatsApp(customMsg) {
+      const msg = customMsg || lastReply || 'Olá! Tudo certo por aí?';
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function falar(texto, speakVoice = bgSpeakMode) {
+      lastReply = texto;
+      logBox.innerText = 'JARVIS: ' + texto;
+      if (speakVoice && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const msg = new SpeechSynthesisUtterance(texto);
+          msg.lang = 'pt-BR';
+          window.speechSynthesis.speak(msg);
+        } catch {}
+      }
+    }
+
+    async function verificarServidor() {
+      try {
+        const r = await fetch('/api/status');
+        const d = await r.json();
+        serverBadge.innerText = d.has_key ? '● Online + IA' : '● Online (Sem Key)';
+        return d;
+      } catch {
+        serverBadge.innerText = '● Offline';
+        return { ok: false, has_key: false };
+      }
+    }
+
+    async function configurarChave() {
+      const nova = prompt('Cole sua API Key do Gemini para salvar no servidor (.env):', '');
+      if (nova === null) return;
+      const r = await fetch('/api/key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: nova.trim() })
+      });
+      const d = await r.json();
+      await verificarServidor();
+      falar(d.has_key ? 'Chave salva no servidor com sucesso.' : 'Chave removida do servidor.');
+    }
+
+    async function lerBateria() {
+      statusText.innerText = 'Lendo bateria...';
+      try {
+        if ('getBattery' in navigator) {
+          const b = await navigator.getBattery();
+          const pct = Math.round(b.level * 100);
+          const st = b.charging ? 'carregando' : 'na bateria';
+          falar(`Bateria em ${pct}% (${st}).`);
+          return { percentage: pct, status: st };
+        }
+        const r = await fetch('/api/device/battery');
+        const d = await r.json();
+        if (d.ok && d.stdout) {
+          const info = JSON.parse(d.stdout);
+          falar(`Bateria em ${info.percentage}% (${info.status}).`);
+          return info;
+        }
+        falar('Leitura de bateria indisponível neste navegador.');
+        return null;
+      } catch {
+        falar('Não foi possível consultar a bateria agora.');
+        return null;
+      } finally {
+        statusText.innerText = 'Toque na esfera para falar';
+      }
+    }
+
+    async function dispararNotificacao(customText) {
+      const titulo = `JARVIS (${currentMode.toUpperCase()})`;
+      const corpo = customText || lastReply || 'Comando executado com sucesso.';
+      if ('Notification' in window) {
+        try {
+          let perm = Notification.permission;
+          if (perm === 'default') perm = await Notification.requestPermission();
+          if (perm === 'granted') {
+            new Notification(titulo, { body: corpo });
+            if (!customText) falar('Notificação enviada pelo navegador.');
+            return true;
+          }
+        } catch {}
+      }
+      if (!customText) falar(`Ative as notificações do navegador para receber alertas. Resumo: ${corpo}`);
+      return false;
+    }
+
+    async function alternarLanterna(forceState) {
+      const target = typeof forceState === 'boolean' ? forceState : !torchOn;
+      try {
+        if (!target) {
+          if (torchTrack) {
+            await torchTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+            torchTrack.stop();
+            torchTrack = null;
+          }
+          torchOn = false;
+          falar('Lanterna desligada.');
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          falar('Este navegador não oferece controle de flash.');
+          return;
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } }
+        });
+        const track = stream.getVideoTracks()[0];
+        const caps = track.getCapabilities ? track.getCapabilities() : {};
+        if (!caps.torch) {
+          track.stop();
+          falar('Flash não suportado nesta câmera pelo navegador.');
+          return;
+        }
+        await track.applyConstraints({ advanced: [{ torch: true }] });
+        torchTrack = track;
+        torchOn = true;
+        falar('Lanterna ligada.');
+      } catch {
+        torchOn = false;
+        falar('Conceda permissão de câmera no navegador para usar a lanterna.');
+      }
+    }
+
+    async function lerClipboardTexto() {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          const txt = await navigator.clipboard.readText();
+          if (txt && txt.trim()) return txt.trim();
+        } catch {}
+      }
+      try {
+        const r = await fetch('/api/device/clipboard');
+        const d = await r.json();
+        if (d.ok && d.stdout) return d.stdout.trim();
+      } catch {}
+      return '';
+    }
+
+    async function resumirClipboard() {
+      const textoClip = await lerClipboardTexto();
+      if (!textoClip) {
+        falar('Copie um texto primeiro ou autorize a leitura da área de transferência.');
+        return;
+      }
+      setMode('pessoal', true);
+      await perguntarIA(`Resuma de forma direta e útil este texto copiado: ${textoClip}`);
+    }
+
+    async function gerarPropostaComercial(topico) {
+      setMode('comercial', true);
+      const assunto = topico || 'site ou sistema sob medida com entrega rápida';
+      const msg = await perguntarIA(`Crie uma mensagem comercial curta e persuasiva para WhatsApp oferecendo ${assunto}, com chamada para ação clara.`);
+      if (msg) {
+        enviarWhatsApp(msg);
+      }
+    }
+
+    async function perguntarIA(pergunta, speakVoice = bgSpeakMode) {
+      orbBtn.classList.add('thinking');
+      statusText.innerText = 'Processando...';
+      try {
+        const r = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: pergunta,
+            history,
+            mode: currentMode
+          })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) {
+          falar(d.error || 'Não foi possível obter resposta da IA.', speakVoice);
+          return null;
+        }
+        history.push({ role: 'user', text: pergunta });
+        history.push({ role: 'model', text: d.reply });
+        history = history.slice(-10);
+        localStorage.setItem('jarvis_history', JSON.stringify(history));
+        falar(d.reply, speakVoice);
+        return d.reply;
+      } catch {
+        falar('Servidor local indisponível. Verifique o Termux e tente novamente.', speakVoice);
+        return null;
+      } finally {
+        orbBtn.classList.remove('thinking');
+        statusText.innerText = 'Toque na esfera para falar';
+      }
+    }
+
+    async function rodarAutoteste() {
+      statusText.innerText = 'Executando autoteste completo...';
+      const relatorio = [];
+
+      addNote('Autoteste JARVIS APS concluído', true);
+      relatorio.push('1) Lembrete local: OK');
+
+      if ('getBattery' in navigator) {
+        try {
+          const b = await navigator.getBattery();
+          relatorio.push(`2) Bateria: OK (${Math.round(b.level * 100)}%)`);
+        } catch {
+          relatorio.push('2) Bateria: Indisponível');
+        }
+      } else {
+        relatorio.push('2) Bateria: N/A');
+      }
+
+      const r1 = await perguntarIA('Meu projeto principal se chama JARVIS APS. Confirme em 1 frase curta.', false);
+      const r2 = r1 ? await perguntarIA('Qual é o nome do meu projeto principal que acabei de dizer?', false) : null;
+      if (r2) {
+        relatorio.push(`3) IA + Memória: OK ("${r2}")`);
+      } else {
+        relatorio.push('3) IA + Memória: Verifique a Key');
+      }
+
+      falar(relatorio.join(' | '));
+    }
+
+    function listarLembretes() {
+      if (!notes.length) {
+        falar('Você não tem lembretes salvos no momento.');
+        return;
+      }
+      const resumo = notes.map((n, i) => `${i + 1}) ${n}`).join(' ; ');
+      falar(`Lembretes (${notes.length}): ${resumo}`);
+    }
+
+    function limparLembretes() {
+      notes = [];
+      localStorage.setItem('jarvis_notes', JSON.stringify(notes));
+      renderNotes();
+      falar('Todos os lembretes locais foram removidos.');
+    }
+
+    function iniciarCronometro(rawTexto) {
+      const match = (rawTexto || '').match(/(\d+(?:[.,]\d+)?)\s*(seg|segundos|s|min|minutos|m|hora|horas|h)?/i);
+      let valor = match ? parseFloat(match[1].replace(',', '.')) : 1;
+      const un = (match && match[2] ? match[2] : 'min').toLowerCase();
+      let ms = valor * 60000;
+      let rotulo = `${valor} min`;
+      if (un.startsWith('s')) {
+        ms = valor * 1000;
+        rotulo = `${valor}s`;
+      } else if (un.startsWith('h')) {
+        ms = valor * 3600000;
+        rotulo = `${valor}h`;
+      }
+      if (!ms || ms <= 0) ms = 60000;
+      const rotuloLimpo = rawTexto.replace(match ? match[0] : '', '').trim() || 'Cronômetro';
+      const id = setTimeout(() => {
+        activeTimers = activeTimers.filter(t => t !== id);
+        const msg = `Tempo esgotado: ${rotuloLimpo} (${rotulo}).`;
+        falar(msg, true);
+        dispararNotificacao(msg);
+      }, ms);
+      activeTimers.push(id);
+      falar(`Cronômetro iniciado para ${rotulo}: ${rotuloLimpo}.`);
+    }
+
+    function abrirAtalho(alvo) {
+      const q = (alvo || '').trim();
+      const ql = q.toLowerCase();
+      if (!ql || ql.includes('whatsapp') || ql.includes('zap')) {
+        falar('Abrindo o WhatsApp.');
+        enviarWhatsApp();
+      } else if (ql.includes('youtube')) {
+        falar('Abrindo o YouTube.');
+        window.open('https://youtube.com', '_blank');
+      } else if (ql.includes('github')) {
+        falar('Abrindo o GitHub.');
+        window.open('https://github.com/andersonpereira07716-oss', '_blank');
+      } else if (ql.startsWith('maps ') || ql.includes('mapa')) {
+        const lugar = q.replace(/^maps\s*/i, '').replace(/mapa(s)?\s*/i, '').trim() || 'Patos PB';
+        falar('Abrindo o Maps em ' + lugar);
+        window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lugar), '_blank');
+      } else if (ql.startsWith('http://') || ql.startsWith('https://')) {
+        falar('Abrindo ' + q);
+        window.open(q, '_blank');
+      } else if (ql.includes('localhost') || ql.includes('.')) {
+        const url = ql.startsWith('http') ? q : 'http://' + q;
+        falar('Abrindo ' + url);
+        window.open(url, '_blank');
+      } else {
+        falar('Pesquisando por ' + q);
+        window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank');
+      }
+    }
+
+    async function executarAcaoUnica(comando) {
+      const clean = (comando || '').trim();
+      const cmd = clean.toLowerCase();
+      if (!clean) return;
+
+      if (cmd === 'ajuda' || cmd === 'comandos') {
+        falar('Comandos: Jarvis, lembrar X | listar lembretes | limpar lembretes | nota X | timer 2 min | bg ... | proposta X | followup X | objecao X | pix | resumir clip | bateria | notificar | lanterna ligar/desligar | data | que horas são | traduzir X | revisar X | abrir X.');
+      } else if (cmd === 'status') {
+        const st = await verificarServidor();
+        falar(`Modo ${currentMode}, ${notes.length} lembretes, ${activeTimers.length} timers ativos, IA ${st.has_key ? 'configurada' : 'sem chave'}.`);
+      } else if (cmd.includes('testar tudo') || cmd.includes('autoteste')) {
+        await rodarAutoteste();
+      } else if (cmd === 'listar lembretes' || cmd === 'ver lembretes') {
+        listarLembretes();
+      } else if (cmd === 'limpar lembretes' || cmd === 'apagar lembretes') {
+        limparLembretes();
+      } else if (cmd.startsWith('anotar ') || cmd.startsWith('nota ')) {
+        const textoNota = clean.replace(/^(anotar|nota)\s+/i, '').trim();
+        addNote('[NOTA] ' + textoNota);
+      } else if (cmd.startsWith('cronômetro') || cmd.startsWith('cronometro') || cmd.startsWith('timer')) {
+        iniciarCronometro(clean);
+      } else if (cmd.startsWith('proposta')) {
+        await gerarPropostaComercial(clean.replace(/^proposta\s*/i, '').trim());
+      } else if (cmd.startsWith('followup') || cmd.startsWith('follow-up') || cmd.startsWith('cobrar')) {
+        setMode('comercial', true);
+        const contexto = clean.replace(/^(followup|follow-up|cobrar)\s*/i, '').trim() || 'proposta enviada recentemente';
+        await perguntarIA(`Escreva uma mensagem curta, educada e objetiva de follow-up no WhatsApp sobre: ${contexto}.`);
+      } else if (cmd.startsWith('objecao') || cmd.startsWith('objeção') || cmd.startsWith('responder')) {
+        setMode('comercial', true);
+        const obj = clean.replace(/^(obje[cç][aã]o|responder)\s*/i, '').trim() || 'dúvida de preço e prazo';
+        await perguntarIA(`Crie uma resposta comercial curta, empática e clara para WhatsApp contornando esta objeção ou dúvida do cliente: ${obj}.`);
+      } else if (cmd === 'pix' || cmd === 'dados pix' || cmd.startsWith('pix ')) {
+        const valor = clean.replace(/^pix\s*/i, '').trim();
+        const txtPix = valor
+          ? `Chave Pix: ${PIX_KEY} | Referente: ${valor}. Assim que concluir, me avise por aqui.`
+          : `Chave Pix: ${PIX_KEY}. Assim que fizer o pagamento, me mande o comprovante por aqui.`;
+        falar(txtPix, false);
+      } else if (cmd.startsWith('resumir clip') || cmd.startsWith('resumir clipboard')) {
+        await resumirClipboard();
+      } else if (cmd.startsWith('lembrar ')) {
+        addNote(clean.slice(8).trim());
+      } else if (cmd.startsWith('abrir ')) {
+        abrirAtalho(clean.slice(6).trim());
+      } else if (cmd.includes('abrir whatsapp')) {
+        abrirAtalho('whatsapp');
+      } else if (cmd.includes('abrir youtube')) {
+        abrirAtalho('youtube');
+      } else if (cmd.includes('bateria')) {
+        await lerBateria();
+      } else if (cmd.includes('lanterna ligar') || cmd.includes('ligar lanterna')) {
+        await alternarLanterna(true);
+      } else if (cmd.includes('lanterna desligar') || cmd.includes('desligar lanterna')) {
+        await alternarLanterna(false);
+      } else if (cmd.includes('notificar') || cmd.includes('notificação')) {
+        await dispararNotificacao();
+      } else if (cmd.includes('dia da semana') || cmd === 'data' || cmd.includes('que dia é hoje')) {
+        const hoje = new Date().toLocaleDateString('pt-BR', {
+          weekday: 'long',
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        });
+        falar('Hoje é ' + hoje);
+      } else if (cmd.includes('que horas são') || cmd.includes('hora atual')) {
+        const agora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        falar('Agora são ' + agora);
+      } else if (cmd.startsWith('traduzir ')) {
+        const trecho = clean.slice(9).trim();
+        await perguntarIA(`Traduza de forma natural e fiel (para inglês se estiver em português, ou para português se estiver em outro idioma): ${trecho}`);
+      } else if (cmd.startsWith('revisar ')) {
+        const trecho = clean.slice(8).trim();
+        await perguntarIA(`Revise e melhore a clareza e a escrita deste texto mantendo o sentido original: ${trecho}`);
+      } else if (cmd.startsWith('pesquisar ')) {
+        abrirAtalho(clean.slice(10).trim());
+      } else {
+        await perguntarIA(clean);
+      }
+    }
+
+    function removerWakeWord(texto) {
+      return (texto || '').trim().replace(/^jarvis[,\s:-]+/i, '').trim();
+    }
+
+    function extrairBgPrefixo(texto) {
+      const m = (texto || '').trim().match(/^(?:bg|fundo)[,\s:-]+(.+)$/i);
+      if (m) return { silent: true, cmd: m[1].trim() };
+      return { silent: false, cmd: (texto || '').trim() };
+    }
+
+    async function executar(comando) {
+      const parsedWake = removerWakeWord(comando);
+      const parsedBg = extrairBgPrefixo(parsedWake);
+      const raw = parsedBg.cmd;
+      if (!raw) return;
+      const prevSpeak = bgSpeakMode;
+      bgSpeakMode = !parsedBg.silent;
+      try {
+        const partes = raw.split(/\s*(?:;|\s+e\s+)\s*/i).map(p => p.trim()).filter(Boolean);
+        if (partes.length > 1) {
+          for (const parte of partes) {
+            await executarAcaoUnica(parte);
+          }
+          return;
+        }
+        await executarAcaoUnica(raw);
+      } finally {
+        bgSpeakMode = prevSpeak;
+      }
+    }
+
+    function enviarTexto() {
+      const input = document.getElementById('cmdInput');
+      if (!input.value.trim()) return;
+      executar(input.value);
+      input.value = '';
+    }
+
+    function ouvirComando() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        falar('Reconhecimento de voz indisponível neste navegador. Digite o comando abaixo.');
+        return;
+      }
+      const rec = new SR();
+      rec.lang = 'pt-BR';
+      orbBtn.classList.add('listening');
+      statusText.innerText = 'Ouvindo...';
+
+      rec.onresult = (e) => executar(e.results[0][0].transcript);
+      rec.onerror = () => falar('Não foi possível captar a voz. Tente falar novamente ou digitar.');
+      rec.onend = () => {
+        orbBtn.classList.remove('listening');
+        if (!orbBtn.classList.contains('thinking')) {
+          statusText.innerText = 'Toque na esfera para falar';
+        }
+      };
+      rec.start();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        verificarServidor();
+        renderNotes();
+      }
+    });
+
+    setMode(currentMode, true);
+    renderNotes();
+    verificarServidor();
+  </script>
+</body>
+</html>

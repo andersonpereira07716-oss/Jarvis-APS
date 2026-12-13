@@ -1,0 +1,15 @@
+{
+  "name": "JARVIS Suite PRO",
+  "short_name": "JARVIS",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#020814",
+  "theme_color": "#07214a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%230284c7'/%3E%3Ccircle cx='50' cy='50' r='22' fill='%23fbbf24'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
