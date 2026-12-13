@@ -181,6 +181,17 @@
   @media (max-width:380px){.aps-btn{font-size:11px;padding:7px 8px}}
 </style>
 
+
+<style id="jarvis-aps-top-style">
+  .aps-top-bar{max-width:680px;width:100%;margin:12px auto 6px;padding:0 14px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .aps-top-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+  .aps-top-actions > button,.aps-top-actions > a{width:100%;min-width:0;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.1;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+  @media (max-width:400px){
+    .aps-top-actions{gap:6px}
+    .aps-top-actions > button,.aps-top-actions > a{font-size:11px;padding:6px 6px}
+  }
+</style>
+
 </head>
 <body>
   <div class="container">
@@ -894,6 +905,60 @@
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { mountBar(); wakeBackend(); });
   else { mountBar(); wakeBackend(); }
+})();
+</script>
+
+
+<script id="jarvis-aps-top-script">
+(function(){
+  function polishTop(){
+    const actBtns = Array.from(document.querySelectorAll("button, a")).filter(el => {
+      if(el.closest("#aps-quick-bar")) return false;
+      const t = (el.innerText || "").replace(/\s+/g, " ").trim();
+      return /^(.*\b(Testar Tudo|Limpar|API|Key)\b.*)$/i.test(t) && t.length <= 24;
+    });
+    if(actBtns.length >= 4){
+      const picked = [];
+      for(const key of ["Testar Tudo", "Limpar", "API", "Key"]){
+        const found = actBtns.find(el => new RegExp("\b" + key + "\b", "i").test((el.innerText || "")));
+        if(found && !picked.includes(found)) picked.push(found);
+      }
+      if(picked.length === 4){
+        const statusEl = Array.from(document.querySelectorAll("span, div, button, a")).find(el => {
+          if(el.closest("#aps-quick-bar")) return false;
+          const t = (el.innerText || "").replace(/\s+/g, " ").trim();
+          return /online.*ia/i.test(t) && t.length <= 30 && el.children.length <= 2;
+        });
+
+        let topWrap = document.getElementById("aps-top-bar");
+        if(!topWrap){
+          topWrap = document.createElement("div");
+          topWrap.id = "aps-top-bar";
+          topWrap.className = "aps-top-bar";
+        }
+        const actionsRow = document.createElement("div");
+        actionsRow.className = "aps-top-actions";
+
+        topWrap.innerHTML = "";
+        if(statusEl){
+          statusEl.style.margin = "0 auto";
+          topWrap.appendChild(statusEl);
+        }
+        picked.forEach(b => actionsRow.appendChild(b));
+        topWrap.appendChild(actionsRow);
+
+        const titleEl = Array.from(document.querySelectorAll("h1, h2, .title, header")).find(el => /jarvis aps/i.test(el.innerText || ""));
+        if(titleEl && titleEl.parentNode){
+          titleEl.parentNode.insertBefore(topWrap, titleEl);
+        } else {
+          document.body.prepend(topWrap);
+        }
+      }
+    }
+  }
+
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", polishTop);
+  else polishTop();
 })();
 </script>
 
