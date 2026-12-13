@@ -182,13 +182,15 @@
 </style>
 
 
+
 <style id="jarvis-aps-top-style">
-  .aps-top-bar{max-width:680px;width:100%;margin:12px auto 6px;padding:0 14px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .aps-top-bar{max-width:680px;width:100%;margin:10px auto 6px;padding:0 14px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .aps-top-badge{align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
   .aps-top-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
-  .aps-top-actions > button,.aps-top-actions > a{width:100%;min-width:0;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.1;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+  .aps-top-actions > button,.aps-top-actions > a{width:100%;min-width:0;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.1;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;margin:0}
   @media (max-width:400px){
     .aps-top-actions{gap:6px}
-    .aps-top-actions > button,.aps-top-actions > a{font-size:11px;padding:6px 6px}
+    .aps-top-actions > button,.aps-top-actions > a{font-size:11px;padding:6px 4px}
   }
 </style>
 
@@ -929,56 +931,59 @@
 </script>
 
 
+
 <script id="jarvis-aps-top-script">
 (function(){
-  function polishTop(){
-    const actBtns = Array.from(document.querySelectorAll("button, a")).filter(el => {
-      if(el.closest("#aps-quick-bar")) return false;
+  function fixTopLayout(){
+    const keys = ["Testar Tudo", "Limpar", "API", "Key"];
+    const candidates = Array.from(document.querySelectorAll("button, a")).filter(el => {
+      if(el.closest("#aps-quick-bar") || el.closest("#aps-top-bar")) return false;
       const t = (el.innerText || "").replace(/\s+/g, " ").trim();
-      return /^(.*\b(Testar Tudo|Limpar|API|Key)\b.*)$/i.test(t) && t.length <= 24;
+      return t.length > 0 && t.length <= 24;
     });
-    if(actBtns.length >= 4){
-      const picked = [];
-      for(const key of ["Testar Tudo", "Limpar", "API", "Key"]){
-        const found = actBtns.find(el => new RegExp("\b" + key + "\b", "i").test((el.innerText || "")));
-        if(found && !picked.includes(found)) picked.push(found);
+
+    const picked = [];
+    for(const k of keys){
+      const found = candidates.find(el => new RegExp("(^|\s)" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(\s|$)", "i").test((el.innerText || "").replace(/\s+/g, " ").trim()));
+      if(found && !picked.includes(found)) picked.push(found);
+    }
+
+    const statusEl = Array.from(document.querySelectorAll("span, div, button, a")).find(el => {
+      if(el.closest("#aps-quick-bar") || el.closest("#aps-top-bar")) return false;
+      const t = (el.innerText || "").replace(/\s+/g, " ").trim();
+      return /online.*ia/i.test(t) && t.length <= 30 && el.children.length <= 2;
+    });
+
+    if(picked.length === 4){
+      let wrap = document.getElementById("aps-top-bar");
+      if(!wrap){
+        wrap = document.createElement("div");
+        wrap.id = "aps-top-bar";
+        wrap.className = "aps-top-bar";
       }
-      if(picked.length === 4){
-        const statusEl = Array.from(document.querySelectorAll("span, div, button, a")).find(el => {
-          if(el.closest("#aps-quick-bar")) return false;
-          const t = (el.innerText || "").replace(/\s+/g, " ").trim();
-          return /online.*ia/i.test(t) && t.length <= 30 && el.children.length <= 2;
-        });
+      wrap.innerHTML = "";
 
-        let topWrap = document.getElementById("aps-top-bar");
-        if(!topWrap){
-          topWrap = document.createElement("div");
-          topWrap.id = "aps-top-bar";
-          topWrap.className = "aps-top-bar";
-        }
-        const actionsRow = document.createElement("div");
-        actionsRow.className = "aps-top-actions";
+      if(statusEl){
+        statusEl.classList.add("aps-top-badge");
+        wrap.appendChild(statusEl);
+      }
 
-        topWrap.innerHTML = "";
-        if(statusEl){
-          statusEl.style.margin = "0 auto";
-          topWrap.appendChild(statusEl);
-        }
-        picked.forEach(b => actionsRow.appendChild(b));
-        topWrap.appendChild(actionsRow);
+      const row = document.createElement("div");
+      row.className = "aps-top-actions";
+      picked.forEach(btn => row.appendChild(btn));
+      wrap.appendChild(row);
 
-        const titleEl = Array.from(document.querySelectorAll("h1, h2, .title, header")).find(el => /jarvis aps/i.test(el.innerText || ""));
-        if(titleEl && titleEl.parentNode){
-          titleEl.parentNode.insertBefore(topWrap, titleEl);
-        } else {
-          document.body.prepend(topWrap);
-        }
+      const heading = Array.from(document.querySelectorAll("h1, h2, .title, header")).find(el => /jarvis aps|sistema inteligente/i.test(el.innerText || ""));
+      if(heading && heading.parentNode){
+        heading.parentNode.insertBefore(wrap, heading);
+      } else {
+        document.body.prepend(wrap);
       }
     }
   }
 
-  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", polishTop);
-  else polishTop();
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", fixTopLayout);
+  else fixTopLayout();
 })();
 </script>
 
