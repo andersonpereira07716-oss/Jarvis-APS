@@ -126,6 +126,52 @@ async function askGemini(apiKey, message, history = [], mode = 'pessoal') {
   }
 }
 
+async function askSamaritano(apiKey, message, history = [], mode = 'pessoal') {
+  const ctx = {
+    pessoal: 'Foco em análise de exposição pessoal/contas e checklist de hardening.',
+    android: 'Foco em superfície de ataque em Android/Termux, rede local, portas e permissões.',
+    comercial: 'Foco em auditoria ofensiva de aplicações web, APIs, headers e autenticação.'
+  }[mode] || 'Foco em auditoria ofensiva autorizada e análise de vulnerabilidades.';
+
+  const contents = [];
+  if (Array.isArray(history)) {
+    for (const h of history.slice(-10)) {
+      if (h && typeof h.text === 'string' && h.text.trim()) {
+        contents.push({ role: h.role === 'user' ? 'user' : 'model', parts: [{ text: h.text.trim().slice(0, 1500) }] });
+      }
+    }
+  }
+  contents.push({ role: 'user', parts: [{ text: String(message).trim().slice(0, 3000) }] });
+
+  const sysPrompt = `Você é o SAMARITANO, IA de ataque e auditoria ofensiva (Red Team) do ecossistema APS. Atue apenas em cenários de teste autorizado, laboratório próprio ou defesa ofensiva para identificar falhas antes de serem exploradas. ${ctx} Seja direto, técnico e prático. Responda em português do Brasil em até 4 frases curtas, em texto puro.`;
+
+  const body = JSON.stringify({
+    system_instruction: { parts: [{ text: sysPrompt }] },
+    contents
+  });
+
+  for (const model of ['gemini-3.5-flash-lite', 'gemini-3.8-flash']) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctrl.signal });
+      clearTimeout(t);
+      const raw = await r.text();
+      if (!r.ok) {
+        if (r.status === 404 && model === 'gemini-3.5-flash-lite') continue;
+        throw Object.assign(new Error(`Gemini ${r.status}: ${raw.slice(0, 160)}`), { statusCode: r.status });
+      }
+      const j = JSON.parse(raw);
+      return (j?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/[*#`]/g, '').trim() || 'Sem resposta.';
+    } catch (e) {
+      clearTimeout(t);
+      if (e.statusCode === 404 && model === 'gemini-3.5-flash-lite') continue;
+      throw e;
+    }
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || '';
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost:' + PORT}`);
@@ -169,6 +215,19 @@ const server = http.createServer(async (req, res) => {
       const clean = String(data.key || '').trim().replace(/^["']|["']$/g, '');
       fs.writeFileSync(ENV_PATH, `GEMINI_API_KEY=${clean}\n`, 'utf8');
       return sendJson(res, 200, { ok: true, has_key: Boolean(clean) }, origin);
+    }
+
+    if (p === '/api/samaritano') {
+      const msg = String(data.message || '').trim();
+      if (!msg) return sendJson(res, 400, { ok: false, error: 'Mensagem vazia' }, origin);
+      const key = getApiKey();
+      if (!key) return sendJson(res, 400, { ok: false, error: 'GEMINI_API_KEY ausente no servidor' }, origin);
+      try {
+        const reply = await askSamaritano(key, msg, data.history, data.mode);
+        return sendJson(res, 200, { ok: true, agent: 'samaritano', reply }, origin);
+      } catch (e) {
+        return sendJson(res, e.statusCode && e.statusCode >= 400 && e.statusCode < 600 ? e.statusCode : 500, { ok: false, error: e.message }, origin);
+      }
     }
 
     if (p === '/api/chat') {
